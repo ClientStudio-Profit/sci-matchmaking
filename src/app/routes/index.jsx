@@ -8,6 +8,8 @@ import ParticipantsLiked from "../../pages/ParticipantsLiked";
 import MostLiked from "../../pages/MostLiked";
 import AddPage from "../../pages/admin/AddPage";
 import ListPage from "../../pages/admin/ListPage";
+import AdminListPage from "../../pages/admin/AdminListPage";
+import ProtectedRoute from "../../components/ProtectedRoute";
 import Login from "../../pages/auth/Login";
 
 // Guard — redirect ke /login kalau belum login
@@ -51,11 +53,15 @@ const router = createBrowserRouter([
         children: [
           {
             path: "add",
-            element: <AddPage />,
+            element: <ProtectedRoute roles={["admin"]}><AddPage /></ProtectedRoute>,
           },
           {
             path: "list",
-            element: <ListPage />,
+            element: <ProtectedRoute roles={["admin"]}><AdminListPage /></ProtectedRoute>,
+          },
+          {
+            path: "participants",
+            element: <ProtectedRoute roles={["admin"]}><ListPage /></ProtectedRoute>,
           },
         ],
       },

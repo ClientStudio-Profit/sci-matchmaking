@@ -30,7 +30,14 @@ const RELIGIONS = [
   },
 ];
 
-const AddPage = () => {
+const Field = ({ label, children }) => (
+  <label className="block space-y-1.5">
+    <span className="block text-sm font-medium text-gray-700">{label}</span>
+    {children}
+  </label>
+);
+
+const AddPage = ({ participant, onSaved, onCancel }) => {
   const [formData, setFormData] = useState({
     fullName: "",
     number: "",
@@ -39,6 +46,7 @@ const AddPage = () => {
     age: "",
     image: "",
     gender: "M",
+    ...participant,
   });
   const [loading, setLoading] = useState(false);
 
@@ -59,14 +67,25 @@ const AddPage = () => {
     e.preventDefault();
     try {
       setLoading(true);
-      await API.post("/participants", formData);
+      if (participant) {
+        const { fullName, number, address, religion, age, image, gender } = formData;
+        await API.put(`/participants/${participant._id}`, {
+          fullName, number, address, religion, age, image, gender,
+        });
+      } else {
+        await API.post("/participants", formData);
+      }
       await Swal.fire({
         title: "Berhasil!",
-        text: "Peserta berhasil ditambahkan",
+        text: participant ? "Peserta berhasil diperbarui" : "Peserta berhasil ditambahkan",
         icon: "success",
         timer: 1400,
         showConfirmButton: false,
       });
+      if (participant) {
+        onSaved();
+        return;
+      }
       setFormData({
         fullName: "",
         number: "",
@@ -79,7 +98,7 @@ const AddPage = () => {
     } catch (err) {
       Swal.fire(
         "Gagal",
-        err.response?.data?.message || "Terjadi kesalahan",
+        err.response?.data?.message || err.response?.data?.error || "Terjadi kesalahan",
         "error",
       );
     } finally {
@@ -87,22 +106,15 @@ const AddPage = () => {
     }
   };
 
-  const Field = ({ label, children }) => (
-    <div className="space-y-1.5">
-      <label className="block text-sm font-medium text-gray-700">{label}</label>
-      {children}
-    </div>
-  );
-
   const inputCls =
     "w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-300 transition";
 
   return (
     <div className="max-w-xl mx-auto px-4 py-6">
       <div className="mb-6">
-        <h2 className="text-xl font-bold text-gray-900">Tambah peserta</h2>
+        <h2 className="text-xl font-bold text-gray-900">{participant ? "Edit peserta" : "Tambah peserta"}</h2>
         <p className="text-sm text-gray-400 mt-0.5">
-          Isi form di bawah untuk menambahkan peserta baru
+          {participant ? "Perbarui data peserta di bawah" : "Isi form di bawah untuk menambahkan peserta baru"}
         </p>
       </div>
 
@@ -205,6 +217,12 @@ const AddPage = () => {
           >
             {loading ? "Menyimpan..." : "Simpan peserta"}
           </button>
+          {onCancel && (
+            <button type="button" disabled={loading} onClick={onCancel}
+              className="w-full py-2.5 rounded-xl border border-gray-200 text-sm">
+              Batal
+            </button>
+          )}
         </form>
       </div>
     </div>

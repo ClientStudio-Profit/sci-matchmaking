@@ -13,6 +13,7 @@ const NAV_ITEMS = [
 const ADMIN_ITEMS = [
   { to: "/admin/add", label: "Tambah Peserta", roles: ["admin"] },
   { to: "/admin/list", label: "Daftar Admin", roles: ["admin"] },
+  { to: "/admin/participants", label: "Daftar Peserta", roles: ["admin"] },
 ];
 
 const Navbar = () => {

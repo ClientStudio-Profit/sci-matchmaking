@@ -12,6 +12,9 @@ const USERS = [
   { username: "dino", password: "123", role: "member", name: "Dino Memberino" },
 ];
 
+export const ADMIN_USERS = USERS.filter((user) => user.role === "admin")
+  .map(({ username, name, role }) => ({ username, name, role }));
+
 export const useAuthStore = create(
   persist(
     (set) => ({

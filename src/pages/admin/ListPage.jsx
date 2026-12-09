@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import API from "../../config/api";
+import AddPage from "./AddPage";
 
 const RELIGION_BADGE = {
   kristen: "bg-blue-100 text-blue-700",
@@ -12,7 +13,8 @@ const RELIGION_BADGE = {
 const ListPage = () => {
   const [members, setMembers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [filterGender, setFilterGender] = useState("M");
+  const [filterGender, setFilterGender] = useState("");
+  const [editing, setEditing] = useState(null);
   const [search, setSearch] = useState("");
 
   const fetchMembers = async () => {
@@ -57,10 +59,16 @@ const ListPage = () => {
   };
 
   const filtered = members
-    .filter((m) => m.gender === filterGender)
+    .filter((m) => !filterGender || m.gender === filterGender)
     .filter((m) =>
       search ? m.fullName?.toLowerCase().includes(search.toLowerCase()) : true,
     );
+
+  if (editing) return (
+    <AddPage key={editing._id} participant={editing}
+      onCancel={() => setEditing(null)}
+      onSaved={() => { setEditing(null); fetchMembers(); }} />
+  );
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
@@ -68,7 +76,7 @@ const ListPage = () => {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-xl font-bold text-gray-900">
-            Daftar peserta (Admin)
+            Daftar Peserta
           </h2>
           <p className="text-sm text-gray-400 mt-0.5">
             {filtered.length} peserta
@@ -102,6 +110,7 @@ const ListPage = () => {
         </div>
         <div className="flex gap-1.5 bg-gray-100 p-1 rounded-xl">
           {[
+            { v: "", l: "Semua" },
             { v: "M", l: "Pria" },
             { v: "F", l: "Wanita" },
           ].map(({ v, l }) => (
@@ -185,6 +194,10 @@ const ListPage = () => {
                       {m.address || "—"}
                     </td>
                     <td className="px-5 py-3">
+                      <button type="button" onClick={() => setEditing(m)}
+                        className="mb-2 px-2.5 py-1.5 text-xs font-medium text-blue-600 border border-blue-100 rounded-lg hover:bg-blue-50">
+                        Edit
+                      </button>
                       <button
                         onClick={() => handleDelete(m)}
                         className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-red-500 hover:text-red-600 hover:bg-red-50 border border-red-100 rounded-lg transition"
